@@ -95,6 +95,9 @@
 					<!-- The top bar's pills on two rows, in a fixed order. After the
 					     victories, which it moves to the end of the first row. -->
 					<Item>ui/hud-overhaul-rows.js</Item>
+					<!-- The turn, date and clock at the top right, and the options to
+					     hide each. Rows imports it. -->
+					<Item>ui/hud-overhaul-corner.js</Item>
 					<!-- Detailed tooltips on the top bar's pills, which can be locked open.
 					     After the celebration script, whose countdown they show. -->
 					<Item>ui/hud-overhaul-tooltips.js</Item>

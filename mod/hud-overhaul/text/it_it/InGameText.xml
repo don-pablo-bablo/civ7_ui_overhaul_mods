@@ -185,6 +185,30 @@
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_ROWS_TWO" Language="it_IT">
 			<Text>Due righe</Text>
 		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN" Language="it_IT">
+			<Text>Nascondi numero del turno</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN_DESCRIPTION" Language="it_IT">
+			<Text>Nasconde il numero del turno in alto a destra e lascia più spazio agli indicatori.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE" Language="it_IT">
+			<Text>Nascondi data ed epoca</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE_DESCRIPTION" Language="it_IT">
+			<Text>Nasconde la data e l'icona dell'epoca in alto a destra e lascia più spazio agli indicatori.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK" Language="it_IT">
+			<Text>Nascondi orologio</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK_DESCRIPTION" Language="it_IT">
+			<Text>Nasconde l'ora in alto a destra e lascia più spazio agli indicatori.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS" Language="it_IT">
+			<Text>Nascondi icona Leggende</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS_DESCRIPTION" Language="it_IT">
+			<Text>Nasconde l'icona Leggende di 2K in alto a destra e lascia più spazio agli indicatori.</Text>
+		</Replace>
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_SIZE_TOP_BAR" Language="it_IT">
 			<Text>Dimensioni della barra superiore</Text>
 		</Replace>

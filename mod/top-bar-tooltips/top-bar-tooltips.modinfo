@@ -48,6 +48,7 @@
 					<Item>ui/hud-overhaul-wars.js</Item>
 					<Item>ui/hud-overhaul-victories.js</Item>
 					<Item>ui/hud-overhaul-rows.js</Item>
+					<Item>ui/hud-overhaul-corner.js</Item>
 					<Item>ui/hud-overhaul-tooltips.js</Item>
 					<Item>ui/hud-overhaul-diplomacy.js</Item>
 					<Item>ui/hud-overhaul-controller.js</Item>

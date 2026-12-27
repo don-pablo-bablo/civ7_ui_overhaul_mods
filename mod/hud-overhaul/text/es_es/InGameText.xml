@@ -185,6 +185,30 @@
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_ROWS_TWO" Language="es_ES">
 			<Text>Dos filas</Text>
 		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN" Language="es_ES">
+			<Text>Ocultar número de turno</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN_DESCRIPTION" Language="es_ES">
+			<Text>Oculta el número de turno arriba a la derecha y deja más espacio a los indicadores.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE" Language="es_ES">
+			<Text>Ocultar fecha y era</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE_DESCRIPTION" Language="es_ES">
+			<Text>Oculta la fecha y el icono de la era arriba a la derecha y deja más espacio a los indicadores.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK" Language="es_ES">
+			<Text>Ocultar reloj</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK_DESCRIPTION" Language="es_ES">
+			<Text>Oculta la hora arriba a la derecha y deja más espacio a los indicadores.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS" Language="es_ES">
+			<Text>Ocultar icono de Leyendas</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS_DESCRIPTION" Language="es_ES">
+			<Text>Oculta el icono de Leyendas de 2K arriba a la derecha y deja más espacio a los indicadores.</Text>
+		</Replace>
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_SIZE_TOP_BAR" Language="es_ES">
 			<Text>Tamaño de la barra superior</Text>
 		</Replace>

@@ -322,7 +322,8 @@ Confirm.
   - **Minimap**, up to 250%, with a size for its buttons and menus.
   - **Turn dial and notifications**
 - **Pablo's HUD Overhaul: Top bar**: one or two rows, and each pill on or
-  off.
+  off. The turn number, the date and age, and the clock at the top right can
+  each be hidden.
 
 ### Compatibility
 
@@ -406,7 +407,8 @@ Its options, in **Options > Add-ons**:
 - **Pablo's Top Bar and Tooltips: Size**: **Top bar size** and **Tooltip
   size**, from 75% to 150%.
 - **Pablo's Top Bar and Tooltips: Pills**: **Top bar rows**, one or two, and
-  each of the added pills on or off.
+  each of the added pills on or off. The turn number, the date and age,
+  the clock and the Legends icon at the top right can each be hidden.
 
 Pablo's HUD Overhaul includes everything in this mod. With both on, only
 HUD Overhaul runs. Each keeps its own settings.
