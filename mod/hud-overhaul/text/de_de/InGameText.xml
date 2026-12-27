@@ -185,6 +185,30 @@
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_ROWS_TWO" Language="de_DE">
 			<Text>Zwei Zeilen</Text>
 		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN" Language="de_DE">
+			<Text>Rundennummer ausblenden</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN_DESCRIPTION" Language="de_DE">
+			<Text>Blendet oben rechts die Rundennummer aus, damit die Anzeigen mehr Platz haben.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE" Language="de_DE">
+			<Text>Datum und Zeitalter ausblenden</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE_DESCRIPTION" Language="de_DE">
+			<Text>Blendet oben rechts das Datum und das Symbol des Zeitalters aus, damit die Anzeigen mehr Platz haben.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK" Language="de_DE">
+			<Text>Uhr ausblenden</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK_DESCRIPTION" Language="de_DE">
+			<Text>Blendet oben rechts die Uhrzeit aus, damit die Anzeigen mehr Platz haben.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS" Language="de_DE">
+			<Text>Legenden-Symbol ausblenden</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS_DESCRIPTION" Language="de_DE">
+			<Text>Blendet oben rechts das Symbol der 2K-Legenden aus, damit die Anzeigen mehr Platz haben.</Text>
+		</Replace>
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_SIZE_TOP_BAR" Language="de_DE">
 			<Text>Größe der oberen Leiste</Text>
 		</Replace>

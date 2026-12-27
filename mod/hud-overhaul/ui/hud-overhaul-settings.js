@@ -123,11 +123,10 @@ function addGroupNotes() {
 	notesAdded = true;
 }
 
-// The top bar's options in the order its pills show, after the number of
-// rows: the celebration in the
-// game's happiness pill, then this mod's pills from food and production to
-// the victories. The scripts load in another order, the units last.
-const TOP_BAR_ORDER = ["rows", "celebration", "yields", "settlements", "units", "happiness", "trade", "resources", "treasure", "greatworks", "religion", "citystates", "leaders", "wars", "victories"];
+// The top bar's options: the number of rows, what to hide at the top right,
+// then the pills in the order they show, from the celebration in the game's
+// happiness pill to the victories. The scripts load in another order, the units last.
+const TOP_BAR_ORDER = ["rows", "corner", "celebration", "yields", "settlements", "units", "happiness", "trade", "resources", "treasure", "greatworks", "religion", "citystates", "leaders", "wars", "victories"];
 
 // What addOptions has been given, added together when the options load.
 const pending = [];

@@ -22,10 +22,11 @@
 // first row. This mod's pills are put in a fixed order: their scripts load
 // in no fixed order. With the mod off, the game's pills go back.
 //
-// The turn and date at the top right and the leader ribbon hang over the
-// bar's right end, so the slot stops short of whichever starts first, and
-// the pills past it wrap. A victories pill that does not fit on the first
-// row goes last, rather than on a row of its own.
+// The first row goes up to the turn and date at the top right. The leader
+// ribbon hangs below it, so the rows under it stop short of whichever starts
+// first. The pills past that go on another row, behind a break of their own.
+// A victories pill that does not fit on the first row goes last, rather than
+// on a row of its own.
 //
 // Other mods' pills, such as Chronicles & Myths' Legacy, Glory and Mythic,
 // go in the bar after the slot, where they widen the bar past the screen and
@@ -48,11 +49,12 @@
 // below the mod root. Log and bail, never throw.
 
 import { ModdingRegistry } from "../../core/ui/modding-registry-handler/modding-registry-handler.js";
+import { onCorner } from "./hud-overhaul-corner.js";
 import { addOptions, enabled, onEngineEvents, onSize, onTextSize, OPTION_GROUPS, readSettings, setStyle, size, writeSetting } from "./hud-overhaul-settings.js";
 
 const TAG = "[hud-overhaul]";
 // Bump on every edit to this file. UI.log then shows which build ran.
-const BUILD = "19";
+const BUILD = "24";
 const COMPONENT = "hud-overhaul-rows";
 const IN_SLOT = "hud-overhaul-in-slot"; // on the top bar while its pills are in the slot
 const TWO = "hud-overhaul-two-rows"; // on the top bar while it has two rows
@@ -106,7 +108,7 @@ const styles = (k) => `
 ${COMPONENT} { display: none; }
 ${[...ORDER.filter((name) => !name.startsWith("YIELD_")), `.${BREAK}`].map((name) => `${DIPLOMACY} ${name}`).join(",\n")} { display: none; }
 panel-yield-banner.${IN_SLOT} #yield-banner-mod-slot { flex-wrap: wrap; }
-panel-yield-banner.${TWO} .${BREAK} { flex-basis: 100%; width: 100%; height: 0; }
+panel-yield-banner.${IN_SLOT} .${BREAK} { flex-basis: 100%; width: 100%; height: 0; }
 /* More room between the pills, which two rows have to spare. */
 panel-yield-banner.${TWO} #yield-banner-mod-slot yield-bar-entry { margin-right: ${rem(8)}; }
 /* Other mods' pills too, named to outrank hud-overhaul-pills.js. */
@@ -156,28 +158,31 @@ function arrange(slot) {
 	// The diplomacy screens' bar keeps them as the game does.
 	const guests = [...slot.children].filter((child) => child.classList.contains(GUEST));
 	if (on && !diplomacy) guests.push(...afterSlot(bar));
-	let gap = slot.querySelector(`.${BREAK}`);
 	let wanted;
-	if (two) {
-		if (!gap) {
-			gap = document.createElement("div");
-			gap.className = BREAK;
+	if (on) {
+		const room = rooms(slot);
+		let lines;
+		if (two) {
+			// The yields per turn and the victories, then the settlements and
+			// the rest. Victories too wide for the first row would take a row
+			// of their own: they go last instead.
+			const yields = ["hud-overhaul-yield-totals", "hud-overhaul-celebration"].map(find);
+			const victories = find(VICTORIES);
+			const first = [...game, ...yields, victories].filter((element) => element);
+			const last = width(first) > room.first;
+			const rest = ORDER.filter((name) => !name.startsWith("hud-overhaul-yield-totals") && name !== "hud-overhaul-celebration" && name !== VICTORIES).map(find);
+			lines = [[...game, ...yields, last ? null : victories], [...rest, ...guests, last ? victories : null]];
+		} else {
+			// One row: the game's pills, then this mod's in order.
+			lines = [[...game, ...ORDER.filter((name) => name !== VICTORIES).map(find), ...guests, find(VICTORIES)]];
 		}
-		const room = fit(slot);
-		// The yields per turn and the victories, then the break, then the
-		// settlements and the rest. Victories too wide for the first row
-		// would take a row of their own: they go last instead.
-		const yields = ["hud-overhaul-yield-totals", "hud-overhaul-celebration"].map(find);
-		const victories = find(VICTORIES);
-		const first = [...game, ...yields, victories].filter((element) => element);
-		const last = width(first) > room;
-		const rest = ORDER.filter((name) => !name.startsWith("hud-overhaul-yield-totals") && name !== "hud-overhaul-celebration" && name !== VICTORIES).map(find);
-		wanted = [...game, ...yields, last ? null : victories, gap, ...rest, ...guests, last ? victories : null];
-	} else if (on) {
-		// One row: the game's pills, then this mod's in order.
-		gap?.remove();
-		fit(slot);
-		wanted = [...game, ...ORDER.filter((name) => name !== VICTORIES).map(find), ...guests, find(VICTORIES)];
+		lines = split(lines.map((line) => line.filter((element) => element)), room, (element) => width([element]));
+		// A break before each row after the first, those there already first.
+		const gaps = [...slot.querySelectorAll(`.${BREAK}`)];
+		wanted = lines.flatMap((line, index) => (index ? [gaps.shift() ?? newBreak(), ...line] : line));
+		for (const gap of gaps) gap.remove();
+		hold(slot, room, Math.max(0, ...lines.map(width)), wanted.filter((element) => element.className === BREAK));
+		for (const line of lines) line.forEach(watch);
 	} else {
 		// Each of the game's pills back before the slot, in order.
 		for (const pill of game) if (pill.parentElement !== bar || pill.nextSibling !== slot) bar.insertBefore(pill, slot);
@@ -186,8 +191,9 @@ function arrange(slot) {
 			guest.classList.remove(GUEST);
 			bar.appendChild(guest);
 		}
-		gap?.remove();
+		for (const gap of slot.querySelectorAll(`.${BREAK}`)) gap.remove();
 		slot.style.maxWidth = "";
+		for (const name of ["flex", "width", "marginRight"]) slot.style[name] = "";
 		wanted = ORDER.map(find);
 	}
 	wanted = wanted.filter((element) => element);
@@ -199,42 +205,101 @@ function arrange(slot) {
 	if (!diplomacy) fitBoxes(banner, on);
 }
 
-// The width a row of these takes on screen: each one's box and right
-// margin, the margin scaled as the bar is.
+// A computed length in px. The engine gives those set in rem as rem.
+function px(length) {
+	const value = parseFloat(length) || 0;
+	return `${length}`.endsWith("rem") ? value * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 18) : value;
+}
+
+// The width a row of these takes on screen: each one's box and side
+// margins, the margins scaled as the bar is.
 function width(elements) {
 	const k = size("topBar");
 	return elements.reduce((sum, element) => {
 		const box = element.getBoundingClientRect();
-		const margin = parseFloat(getComputedStyle(element).marginRight) || 0;
-		return sum + box.width + margin * k;
+		if (!box.width) return sum;
+		const style = getComputedStyle(element);
+		return sum + box.width + (px(style.marginLeft) + px(style.marginRight)) * k;
 	}, 0);
 }
 
-// Sets the slot's width, up to whichever starts first at the top right: the
-// turn and date, or the leader ribbon. Neither moves with the slot, so
-// measuring them while it is laid out is safe. Returns that width on
-// screen, or Infinity with nothing there, or in the diplomacy screens. The
-// slot is drawn at the top bar's size, so its own width is the room divided
-// by that.
-function fit(slot) {
-	if (slot.closest("panel-yield-banner")?.getAttribute("display-nav-help") === "false") {
-		slot.style.maxWidth = "";
-		return Infinity;
+// Makes the slot, and the breaks in it, as wide as its widest row. The game
+// keeps the bar's own box within the screen, which below 100% size is drawn
+// narrower than that, so the pills would wrap before they reach the corner.
+// A right margin takes back what the smaller size does not use, or the bar
+// would push the corner off the screen. The breaks need the width itself:
+// the engine does not follow the slot's with a percentage.
+function hold(slot, room, widest, gaps) {
+	const k = size("topBar");
+	const wide = room.first === Infinity ? 0 : Math.floor((Math.min(widest, room.first) + CLEAR / 2) / k);
+	slot.style.flex = wide ? "none" : "";
+	slot.style.width = wide ? `${wide}px` : "";
+	slot.style.marginRight = wide && k < 1 ? `${(wide * (k - 1)).toFixed(2)}px` : "";
+	for (const gap of gaps) {
+		gap.style.flexBasis = slot.style.width;
+		gap.style.width = slot.style.width;
 	}
-	const edges = [];
-	const corner = document.querySelector("panel-system-bar .ps-content-wrapper");
-	if (corner) edges.push(corner.getBoundingClientRect().left);
+}
+
+function newBreak() {
+	const gap = document.createElement("div");
+	gap.className = BREAK;
+	return gap;
+}
+
+// Splits each of these rows into as many as its pills need: the bar's first
+// row has room.first, every later one room.rest.
+function split(lines, room, widthOf) {
+	const out = [];
+	for (const line of lines) {
+		let row = [];
+		let used = 0;
+		for (const element of line) {
+			const wide = widthOf(element);
+			if (row.length && used + wide > (out.length ? room.rest : room.first)) {
+				out.push(row);
+				row = [];
+				used = 0;
+			}
+			row.push(element);
+			used += wide;
+		}
+		if (row.length) out.push(row);
+	}
+	return out;
+}
+
+// The width on screen of the bar's first row and of the rest. The first
+// sits above the leader ribbon, so it goes up to the turn and date. The rest
+// stop at whichever starts first, that or the ribbon. A bar still at an
+// older, wider width can push both off the screen's right edge, so each is
+// measured from where its box ends, which belongs at that edge. The bar's
+// own slide in from the left is taken out the same way. Infinity with
+// nothing there, or in the diplomacy screens. Sets the slot's width to the
+// first row's, with half of CLEAR to spare so that rounding wraps nothing
+// more; hold sets the width it takes. The slot's own box is not scaled, so its width is divided by that.
+function rooms(slot) {
+	const none = { first: Infinity, rest: Infinity };
+	slot.style.maxWidth = "";
+	if (slot.closest("panel-yield-banner")?.getAttribute("display-nav-help") === "false") return none;
+	const upTo = (edges) => (edges.length ? Math.max(200, Math.floor(Math.min(...edges) - left - CLEAR)) : Infinity);
+	const system = document.querySelector(".harness panel-system-bar");
+	const corner = system?.querySelector(".ps-content-wrapper");
+	const holder = system?.parentElement;
+	const strip = holder?.parentElement?.getBoundingClientRect();
+	const end = strip?.right ?? 0;
+	// The slot's place once the bar has slid in from the left.
+	const banner = slot.closest("panel-yield-banner");
+	const left = slot.getBoundingClientRect().left - (banner && strip ? banner.getBoundingClientRect().left - strip.left : 0);
+	const pushed = (element) => element.getBoundingClientRect().right - end;
+	const edges = corner ? [corner.getBoundingClientRect().left - pushed(system)] : [];
+	const first = upTo(edges);
 	for (const plate of document.querySelectorAll(".harness panel-diplo-ribbon .diplo-ribbon-outer")) {
 		const box = plate.getBoundingClientRect();
-		if (box.width > 0) edges.push(box.left);
+		if (box.width > 0) edges.push(box.left - (holder ? pushed(holder) : 0));
 	}
-	if (!edges.length) {
-		slot.style.maxWidth = "";
-		return Infinity;
-	}
-	const room = Math.max(200, Math.floor(Math.min(...edges) - slot.getBoundingClientRect().left - CLEAR));
-	slot.style.maxWidth = `${Math.floor(room / size("topBar"))}px`;
-	return room;
+	if (first !== Infinity) slot.style.maxWidth = `${Math.floor((first + CLEAR / 2) / size("topBar"))}px`;
+	return { first, rest: upTo(edges) };
 }
 
 // Each one on screen, for the mod's switch and the screen to rearrange.
@@ -242,6 +307,24 @@ const attached = new Set();
 const updateAll = () => {
 	for (const element of attached) element.onUpdate();
 };
+
+// The rows are split by the pills' widths, so a pill that changes width
+// arranges them again, on the next frame. Each is watched once: watching it
+// again would report it again, without end.
+const watched = new WeakSet();
+let frame = 0;
+const pillSizes = new ResizeObserver(() => {
+	if (frame) return;
+	frame = requestAnimationFrame(() => {
+		frame = 0;
+		updateAll();
+	});
+});
+function watch(pill) {
+	if (watched.has(pill)) return;
+	watched.add(pill);
+	pillSizes.observe(pill);
+}
 
 class Rows extends Component {
 	onUpdate = () => {
@@ -356,6 +439,8 @@ try {
 		restyle();
 		requestAnimationFrame(() => requestAnimationFrame(updateAll));
 	});
+	// A piece of the corner hidden or shown, measured once it is drawn.
+	onCorner(() => requestAnimationFrame(() => requestAnimationFrame(updateAll)));
 	addOption().catch((error) => console.error(`${TAG} rows: option not added: ${error}`));
 	console.error(`${TAG} rows loaded, civ7lab:build rows ${BUILD}`);
 } catch (error) {

@@ -184,6 +184,30 @@
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_ROWS_TWO" Language="en_US">
 			<Text>Two rows</Text>
 		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN" Language="en_US">
+			<Text>Hide turn number</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN_DESCRIPTION" Language="en_US">
+			<Text>Hides the turn number at the top right, leaving the pills more room.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE" Language="en_US">
+			<Text>Hide date and age</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE_DESCRIPTION" Language="en_US">
+			<Text>Hides the date and the age's icon at the top right, leaving the pills more room.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK" Language="en_US">
+			<Text>Hide clock</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK_DESCRIPTION" Language="en_US">
+			<Text>Hides the time of day at the top right, leaving the pills more room.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS" Language="en_US">
+			<Text>Hide Legends icon</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS_DESCRIPTION" Language="en_US">
+			<Text>Hides the 2K Legends icon at the top right, leaving the pills more room.</Text>
+		</Replace>
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_SIZE_TOP_BAR" Language="en_US">
 			<Text>Top bar size</Text>
 		</Replace>

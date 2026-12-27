@@ -24,7 +24,7 @@ The top bar's text is smaller, and it adds these to the game's gold, science, cu
 [*]Victory standings
 [/list]
 
-The pills sit on one row or two. Any that do not fit wrap to another row. Religion and treasure convoys show only when they apply.
+The pills sit on one row or two. Any that do not fit wrap to another row. Religion and treasure convoys show only when they apply. To leave the pills more room, you can hide the turn number, the date and the clock.
 
 [h3]Dock and Journal on a panel[/h3]
 
@@ -65,6 +65,8 @@ Hover a pill to see where its number comes from, settlement by settlement. Click
 [*][b]a unit[/b] to select it and move the camera to it;
 [*][b]a group's heading[/b], such as Cities or a victory, to close or open it.
 [/list]
+
+With a controller, D-pad right moves onto the pills while no unit is selected. A locks a tooltip open, X opens the pill's screen and B goes back.
 
 [h2]Compatibility[/h2]
 

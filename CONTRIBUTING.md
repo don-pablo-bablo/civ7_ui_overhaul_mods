@@ -35,7 +35,8 @@ replacing them. Each script in `ui/` is listed in the modinfo.
 | `.../ui/hud-overhaul-units.js` | your military units, civilians and, in the Exploration Age, missionaries as a pill in the top bar, through the game's mod slot, the list its tooltip reads, and its option |
 | `.../ui/hud-overhaul-happiness.js` | settlements at each happiness level as a pill in the top bar, through the game's mod slot, and its option |
 | `.../ui/hud-overhaul-victories.js` | your place in each victory as a pill in the top bar, through the game's mod slot, the standings its tooltip reads, and its option |
-| `.../ui/hud-overhaul-rows.js` | the top bar's pills on one row or two in a fixed order: moves the game's pills into the mods' slot, adds a line break, puts the victories at the end of the first row, and wraps what does not fit before the top right corner; moves other mods' pills from after the slot into it; the top bar's size, and the option for the rows |
+| `.../ui/hud-overhaul-rows.js` | the top bar's pills on one row or two in a fixed order: moves the game's pills into the mods' slot, adds a line break, puts the victories at the end of the first row, and wraps what does not fit before the top right corner, or on the rows below the first, before the leader ribbon; moves other mods' pills from after the slot into it; the top bar's size, and the option for the rows |
+| `.../ui/hud-overhaul-corner.js` | the options that hide the turn number, the date, the clock and the Legends icon at the top right |
 | `.../ui/hud-overhaul-tooltips.js` | detailed tooltips on the top bar's pills, as components through `data-tooltip-component`, locked open with the inspect key |
 | `.../ui/hud-overhaul-diplomacy.js` | the diplomacy panel: a window with a tab for each of the city-states, relationships and wars tooltips, in two columns, opened by a click on those pills |
 | `.../ui/hud-overhaul-controller.js` | the top bar with a controller: moves the game's Radial Menu prompt under the bar, and moves between the pills, their tooltips and the diplomacy panel |
@@ -167,6 +168,8 @@ civ7lab mock serve --root . --renderer tools/mock/hud-render.js --fixtures tools
 civ7lab mock serve --root . --renderer mod/hud-overhaul/ui/hud-overhaul-tracker-render.js --fixtures tools/mock/tracker-fixtures.js --open
 # The yield pills
 civ7lab mock serve --root . --renderer mod/hud-overhaul/ui/hud-overhaul-pills.js --fixtures tools/mock/pills-fixtures.js --open
+# The top bar on one row beside the turn, date and clock, with each hidden
+civ7lab mock serve --root . --renderer mod/hud-overhaul/ui/hud-overhaul-corner.js --fixtures tools/mock/corner-fixtures.js --open
 # The leader ribbon
 civ7lab mock serve --root . --renderer mod/hud-overhaul/ui/hud-overhaul-ribbon.js --fixtures tools/mock/ribbon-fixtures.js --open
 # Every tooltip, hovered beside locked

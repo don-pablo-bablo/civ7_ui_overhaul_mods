@@ -36,9 +36,11 @@ Hover a pill to see where its number comes from, settlement by settlement. Click
 [*][b]a group's heading[/b], such as Cities or a victory, to close or open it.
 [/list]
 
+With a controller, D-pad right moves onto the pills while no unit is selected. A locks a tooltip open, X opens the pill's screen and B goes back.
+
 [h2]Options[/h2]
 
-Options > Add-ons has the sizes, one or two rows, and a switch for each pill.
+Options > Add-ons has the sizes, one or two rows, and a switch for each pill. It can also hide the turn number, the date, the clock and the Legends icon at the top right, to leave the pills more room.
 
 [h2]With Pablo's HUD Overhaul[/h2]
 

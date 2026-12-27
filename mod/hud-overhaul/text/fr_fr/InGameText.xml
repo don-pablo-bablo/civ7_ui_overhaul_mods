@@ -185,6 +185,30 @@
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_ROWS_TWO" Language="fr_FR">
 			<Text>Deux lignes</Text>
 		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN" Language="fr_FR">
+			<Text>Masquer le numéro du tour</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN_DESCRIPTION" Language="fr_FR">
+			<Text>Masque le numéro du tour en haut à droite et laisse plus de place aux indicateurs.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE" Language="fr_FR">
+			<Text>Masquer la date et l'âge</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE_DESCRIPTION" Language="fr_FR">
+			<Text>Masque la date et l'icône de l'âge en haut à droite et laisse plus de place aux indicateurs.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK" Language="fr_FR">
+			<Text>Masquer l'horloge</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK_DESCRIPTION" Language="fr_FR">
+			<Text>Masque l'heure en haut à droite et laisse plus de place aux indicateurs.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS" Language="fr_FR">
+			<Text>Masquer l'icône Légendes</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS_DESCRIPTION" Language="fr_FR">
+			<Text>Masque l'icône Légendes de 2K en haut à droite et laisse plus de place aux indicateurs.</Text>
+		</Replace>
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_SIZE_TOP_BAR" Language="fr_FR">
 			<Text>Taille de la barre supérieure</Text>
 		</Replace>

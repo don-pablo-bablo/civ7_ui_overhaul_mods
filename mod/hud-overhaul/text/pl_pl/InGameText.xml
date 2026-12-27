@@ -185,6 +185,30 @@
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_ROWS_TWO" Language="pl_PL">
 			<Text>Dwa rzędy</Text>
 		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN" Language="pl_PL">
+			<Text>Ukryj numer tury</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_TURN_DESCRIPTION" Language="pl_PL">
+			<Text>Ukrywa numer tury w prawym górnym rogu i zostawia więcej miejsca na wskaźniki.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE" Language="pl_PL">
+			<Text>Ukryj datę i epokę</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_DATE_DESCRIPTION" Language="pl_PL">
+			<Text>Ukrywa datę i ikonę epoki w prawym górnym rogu i zostawia więcej miejsca na wskaźniki.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK" Language="pl_PL">
+			<Text>Ukryj zegar</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_CLOCK_DESCRIPTION" Language="pl_PL">
+			<Text>Ukrywa godzinę w prawym górnym rogu i zostawia więcej miejsca na wskaźniki.</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS" Language="pl_PL">
+			<Text>Ukryj ikonę Legend</Text>
+		</Replace>
+		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_CORNER_LEGENDS_DESCRIPTION" Language="pl_PL">
+			<Text>Ukrywa ikonę Legend 2K w prawym górnym rogu i zostawia więcej miejsca na wskaźniki.</Text>
+		</Replace>
 		<Replace Tag="LOC_HUD_OVERHAUL_OPTION_SIZE_TOP_BAR" Language="pl_PL">
 			<Text>Rozmiar górnego paska</Text>
 		</Replace>

@@ -2,6 +2,16 @@
 
 Each release's notes, as posted on the Steam Workshop. The newest is first.
 
+## 1.7.0 (27 December 2026)
+
+- The top bar works with a controller: D-pad right moves onto the pills, A locks a tooltip open and X opens the pill's screen.
+- The Radial Menu prompt no longer covers the pills.
+- The diplomacy panel works with a controller too, with LB and RB for its tabs.
+- With a controller, the D-pad prompt beside the leader ribbon is hidden when it does nothing.
+- New options hide the turn number, the date and age, and the clock at the top right.
+- The first row of pills goes up to the top right corner, even with many leaders on the ribbon.
+- Fixed pills wrapping too early with the top bar smaller than 100%.
+
 ## 1.6.3 (24 December 2026)
 
 - Refactor to use shared trade scripts with my other UI mods
