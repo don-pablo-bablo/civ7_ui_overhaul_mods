@@ -139,6 +139,9 @@ detailed tooltip, click:
 - **a unit** to select it and move the camera to it;
 - **a group's heading**, such as Cities or a victory, to close or open it.
 
+With a controller, D-pad right moves onto the pills while no unit is
+selected. A locks a tooltip open, X opens the pill's screen and B goes back.
+
 Each detailed tooltip is below, in the top bar's order.
 
 #### Gold
