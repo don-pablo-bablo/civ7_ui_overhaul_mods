@@ -160,7 +160,8 @@ export function withHappiness({ makes, happiness, rates = {}, penalised = 5 }, g
 //     `also` true for a factory resource that helps a yield wanted in a way
 //     that cannot be counted, such as coffee, for buildings
 //     `slots` how many slots one opens where it goes, its own included, such
-//     as camels; it fits a full settlement too
+//     as camels; it fits a full settlement too, and goes to one whose next
+//     resources are worth more than it costs
 //     `kind` what tells two entries for one factory resource to be the same,
 //     its id unless given
 //   levels: the happiness each level above unhappy starts at, lowest first
@@ -182,7 +183,11 @@ export function plan(focuses, settlements, resources, levels, empire, sofar = {}
 	let whole = empire;
 	const moves = [];
 
-	const fits = (resource, settlement) => left.get(resource.id) > 0 && (settlement.free > 0 || resource.slots > 0) && !!resource.gains[settlement.id] && (!resource.factory || !settlement.factory || settlement.factory == kindOf(resource));
+	// Whether a settlement can take one, if it has a slot for it.
+	const suits = (resource, settlement) => left.get(resource.id) > 0 && !!resource.gains[settlement.id] && (!resource.factory || !settlement.factory || settlement.factory == kindOf(resource));
+	const fits = (resource, settlement) => suits(resource, settlement) && (settlement.free > 0 || resource.slots > 0);
+	// What can open slots in a settlement for others.
+	const openerFor = (settlement) => resources.find((each) => each.slots > 1 && suits(each, settlement));
 	// What a town that sends its food away gives its cities, as [city, amount].
 	const passedOn = ({ sends }, food) => (food && sends?.length ? state.filter(({ id }) => sends.includes(id)).map((city) => [city, food / sends.length]) : []);
 	const adds = (resource, settlement) => {
@@ -213,8 +218,8 @@ export function plan(focuses, settlements, resources, levels, empire, sofar = {}
 		if (!gdp) return share(found);
 		return 1000 * gdp + share(found) - bestElsewhere(resource);
 	};
-	const keeps = (resource, settlement) => {
-		const found = adds(resource, settlement);
+	const keeps = (list, settlement) => {
+		const found = list.reduce((sum, resource) => addSums(sum, adds(resource, settlement)), {});
 		return focuses.every((type) => (found[type] ?? 0) > -1e-6 || (totals[type] ?? 0) + found[type] > -1e-6);
 	};
 	const move = (resource, settlement, amount) => {
@@ -232,32 +237,58 @@ export function plan(focuses, settlements, resources, levels, empire, sofar = {}
 		elsewhere.clear();
 	};
 
+	// Carries out an option, with what opens its slot first.
+	const take = ({ resource, settlement, opener }, amount) => {
+		if (opener) move(opener, settlement, 0);
+		move(resource, settlement, amount);
+	};
+
 	// The unhappy before anything else, as unhappiness costs every yield; then
 	// the other yields; then happiness with what is left, first where it
 	// reaches a higher level, then wherever it adds the most, as every point
 	// counts towards the next celebration.
 	const happy = focuses.includes(HAPPINESS);
-	if (happy) happiness(state, resources, left, fits, move, levels, true);
+	if (happy) happiness(state, resources, left, suits, openerFor, move, levels, true);
 	const even = wanted.includes("YIELD_PRODUCTION") && !wanted.includes(GDP) ? EVEN : 1;
 	const net = (resource, settlement) => adds(resource, settlement)[HAPPINESS] ?? 0;
 	// `room` how many of a factory resource an empty factory would take.
 	// Your own copies and imports are separate entries of one kind.
 	const ofKind = (resource) => resources.filter((each) => kindOf(each) == kindOf(resource)).reduce((sum, each) => sum + left.get(each.id), 0);
 	const room = (resource, settlement) => (resource.factory && !settlement.factory ? Math.min(ofKind(resource), settlement.free) : 0);
-	const options = (amount, allowed) => state.flatMap((settlement) => resources.filter((resource) => fits(resource, settlement) && allowed(resource, settlement)).map((resource) => ({ resource, settlement, amount: amount(resource, settlement), room: room(resource, settlement) })));
+	// For a full settlement, the best that would fill the slots something such
+	// as camels opens there, at what each adds on average with its cost.
+	const opened = (settlement, amount, allowed) => {
+		const opener = settlement.free > 0 ? null : openerFor(settlement);
+		if (!opener) return [];
+		const fill = resources
+			.filter((resource) => !resource.slots && suits(resource, settlement) && allowed([resource], settlement))
+			.map((resource) => ({ resource, worth: amount(resource, settlement) }))
+			.filter((each) => each.worth > 1e-6)
+			.sort((a, b) => b.worth - a.worth)
+			.flatMap((each) => Array(Math.min(left.get(each.resource.id), opener.slots - 1)).fill(each))
+			.slice(0, settlement.free + opener.slots - 1);
+		if (!fill.length || !allowed([opener, ...fill.map(({ resource }) => resource)], settlement)) return [];
+		const all = fill.reduce((sum, each) => sum + each.worth, Math.min(0, amount(opener, settlement)));
+		return [{ resource: fill[0].resource, settlement, opener, amount: all / fill.length, room: 0 }];
+	};
+	const options = (amount, allowed) =>
+		state.flatMap((settlement) => [
+			...resources.filter((resource) => fits(resource, settlement) && allowed([resource], settlement)).map((resource) => ({ resource, settlement, amount: amount(resource, settlement), room: room(resource, settlement) })),
+			...opened(settlement, amount, allowed),
+		]);
 	// What units need comes before the yields, or those would take the last slots
 	// of a settlement with a factory. What it costs is not held against the rest.
 	const forUnits = focuses.filter((type) => UNITS.includes(type));
 	if (forUnits.length) {
 		const before = { ...totals };
 		const helps = (resource, settlement) => forUnits.filter((type) => resource.gains[settlement.id][type]).length;
-		for (let best; (best = pick(options(helps, () => true), 1)); ) move(best.resource, best.settlement, 0);
+		for (let best; (best = pick(options(helps, () => true), 1)); ) take(best, 0);
 		for (const type of Object.keys(totals)) totals[type] = before[type] ?? 0;
 	}
 	while (wanted.length) {
 		const best = pick(options(score, keeps), even);
 		if (best) {
-			move(best.resource, best.settlement, best.amount);
+			take(best, best.amount);
 			continue;
 		}
 		// What is left would cost too much happiness: some more of that first,
@@ -265,13 +296,13 @@ export function plan(focuses, settlements, resources, levels, empire, sofar = {}
 		if (!happy || !pick(options(score, () => true), even)) break;
 		const pays = pick(options(net, keeps), 1);
 		if (!pays) break;
-		move(pays.resource, pays.settlement, 0);
+		take(pays, 0);
 	}
 	// What helps in a way that cannot be counted takes the factories with room.
-	for (let best; (best = pick(options(({ also }) => (also ? 1 : 0), keeps), 1)); ) move(best.resource, best.settlement, 0);
+	for (let best; (best = pick(options(({ also }) => (also ? 1 : 0), keeps), 1)); ) take(best, 0);
 	if (happy) {
-		happiness(state, resources, left, (resource, settlement) => fits(resource, settlement) && keeps(resource, settlement), move, levels, false);
-		for (let best; (best = pick(options(net, keeps), 1)); ) move(best.resource, best.settlement, 0);
+		happiness(state, resources, left, (resource, settlement) => suits(resource, settlement) && keeps([resource], settlement), openerFor, move, levels, false);
+		for (let best; (best = pick(options(net, keeps), 1)); ) take(best, 0);
 	}
 	return moves;
 }
@@ -294,8 +325,9 @@ function pick(options, even) {
 }
 
 // Lifts settlements to a higher level of happiness: the unhappy ones first, then whichever needs the least to reach its next
-// level, for as long as any can. With `unhappy`, only the unhappy.
-function happiness(state, resources, left, fits, move, levels, unhappy) {
+// level, for as long as any can. With `unhappy`, only the unhappy. One without
+// the slots for it gets them opened, if anything can.
+function happiness(state, resources, left, suits, openerFor, move, levels, unhappy) {
 	const next = ({ happiness }) => levels.find((level) => level > happiness || (level === 0 && happiness < 0));
 	for (;;) {
 		const lifts = [];
@@ -305,8 +337,14 @@ function happiness(state, resources, left, fits, move, levels, unhappy) {
 			if (level === undefined) continue;
 			const need = level - settlement.happiness;
 			const gain = (resource) => worth(settlement.makes, resource.gains[settlement.id], settlement.town)[HAPPINESS] ?? 0;
-			const copies = resources.filter((each) => !each.factory && fits(each, settlement) && gain(each) > 0).flatMap((each) => Array(Math.min(left.get(each.id), settlement.free)).fill({ resource: each, amount: gain(each) }));
-			const picks = enough(copies, need, settlement.free);
+			const useful = resources.filter((each) => !each.factory && suits(each, settlement) && gain(each) > 0);
+			const within = (free, list) => (free > 0 ? enough(list.flatMap((each) => Array(Math.min(left.get(each.id), free)).fill({ resource: each, amount: gain(each) })), need, free) : null);
+			let picks = within(settlement.free, useful);
+			const opener = picks ? null : openerFor(settlement);
+			if (opener && suits(opener, settlement)) {
+				picks = within(settlement.free + opener.slots - 1, useful.filter((each) => !each.slots));
+				picks?.unshift({ resource: opener });
+			}
 			if (picks) lifts.push({ settlement, need, picks });
 		}
 		lifts.sort((a, b) => (b.settlement.happiness < 0) - (a.settlement.happiness < 0) || !!b.settlement.first - !!a.settlement.first || a.picks.length - b.picks.length || a.need - b.need);

@@ -94,6 +94,12 @@ const UNITS = {
 	RESOURCES: { ...RESOURCES, Cotton: ["Ct", "factory", "+5% production towards land units", 1, {}], Citrus: ["Ci", "factory", "+5% production towards naval units", 3, {}], Tin: ["Ti", "factory", "+3% growth rate", 2, {}] },
 	SETTLEMENTS: SETTLEMENTS.map((row) => [...row.slice(0, 4), Object.fromEntries(Object.entries(row[4]).filter(([name]) => RESOURCES[name][1] != "factory"))]),
 };
+// Two Camels waiting, and little room in the cities.
+const CAMELS = {
+	...STATE,
+	RESOURCES: { ...RESOURCES, Camels: ["Ca", "city", "+2 Resource Capacity in this City. Does not consume an open slot.", 2, {}] },
+	SETTLEMENTS: SETTLEMENTS.map(([name, type, slots, built, held]) => [name, type, type == "Town" ? slots : Object.values(held).reduce((sum, n) => sum + n, 0), built, held]),
+};
 
 export const FIXTURES = [
 	{ label: "Empire Resources", tab: "empire", state: STATE },
@@ -110,6 +116,7 @@ export const FIXTURES = [
 	{ label: "Focus, the Military Advisor for land and naval units", tab: "focus", focuses: ["YIELD_PRODUCTION", "YIELD_GOLD", "UNITS_LAND", "UNITS_NAVAL"], state: UNITS },
 	{ label: "Focus, science and naval units", tab: "focus", focuses: ["YIELD_SCIENCE", "UNITS_NAVAL"], state: UNITS },
 	{ label: "Focus, food and production", tab: "focus", focuses: ["YIELD_FOOD", "YIELD_PRODUCTION"], state: UNITS },
+	{ label: "Focus, science and production, with Camels and full cities", tab: "focus", focuses: ["YIELD_SCIENCE", "YIELD_PRODUCTION"], state: CAMELS },
 	{ label: "Focus, the advisors in Antiquity", tab: "focus", focuses: ["GDP", "YIELD_GOLD", "YIELD_FOOD"], age: "AGE_ANTIQUITY", state: STATE },
 	{ label: "Assign, while the game has it locked", tab: "assign", locked: true, state: STATE },
 	{ label: "Trade routes, searching for oil", tab: "routes", search: "oil", state: STATE },

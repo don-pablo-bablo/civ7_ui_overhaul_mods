@@ -157,14 +157,24 @@ export function render(fixture) {
 	const ALSO = { Coffee: "YIELD_PRODUCTION", Tin: "YIELD_FOOD" };
 	const withGdp = (focuses, name, i) => (focuses.includes(GDP) ? addGain(gains(name, i), { [GDP]: { flat: gdpOf(name, i) } }) : gains(name, i));
 
-	const free = (i) => SETTLEMENTS[i][2] - sum(held[i]);
+	// Camels open two slots and take none.
+	const slotsFrom = (name) => (name == "Camels" ? 3 : 0);
+	const slotsAt = (i) => SETTLEMENTS[i][2] + 3 * (held[i].Camels ?? 0);
+	const free = (i) => slotsAt(i) - sum(held[i]);
 	const left = (name) => total(name) - held.reduce((n, map) => n + (map[name] ?? 0), 0);
-	// Your own copies go out first, so an import is assigned last.
+	// Cities, which come first, take imports first, and towns your own copies.
 	function importsAt(name, index) {
 		let own = RESOURCES[name][3];
-		for (let i = 0; i < index; i++) own -= Math.min(own, held[i][name] ?? 0);
-		return Math.max(0, (held[index][name] ?? 0) - own);
+		let foreign = total(name) - own;
+		for (let i = 0; ; i++) {
+			const count = held[i][name] ?? 0;
+			const imports = SETTLEMENTS[i][1] == "Town" ? Math.max(0, count - own) : Math.min(count, foreign);
+			if (i == index) return imports;
+			foreign -= imports;
+			own -= count - imports;
+		}
 	}
+	const importsLeft = (name) => total(name) - RESOURCES[name][3] - SETTLEMENTS.reduce((n, _, i) => n + importsAt(name, i), 0);
 	function blocked(name, i) {
 		const [, type, , built] = SETTLEMENTS[i];
 		if (kind(name) == "city" && type == "Town") return "Cities Only";
@@ -192,7 +202,7 @@ export function render(fixture) {
 		...Object.entries(RESOURCES[name][4]).map(([owner, count]) => ({ city: ROUTES.find(([, leader, brings, , status]) => leader == owner && status == "on" && brings.includes(name))?.[0] ?? owner, owner, count })),
 	];
 	const entry = (name) => ({ id: name, name, classId: kind(name), className: CLASS_NAMES[kind(name)], letters: RESOURCES[name][0] });
-	const canAdd = (name, i) => !fixture.locked && left(name) > 0 && free(i) > 0 && !blocked(name, i);
+	const canAdd = (name, i) => !fixture.locked && left(name) > 0 && (free(i) > 0 || slotsFrom(name) > 0) && !blocked(name, i);
 	const add = (name, i) => (held[i][name] = (held[i][name] ?? 0) + 1);
 	const at = (id) => SETTLEMENTS.findIndex(([name]) => name == id);
 	const act = (edit) => {
@@ -212,11 +222,11 @@ export function render(fixture) {
 		const wants = (name) => useful(name) || focuses.includes(FOR_UNITS[name]) || focuses.includes(ALSO[name]);
 		const swaps = !focuses.includes(GDP) && names.some((name) => left(name) && wants(name));
 		const givesWay = (name) => swaps && !wants(name);
-		if (reset) put(held.map((map) => Object.fromEntries(Object.entries(map).filter(([name]) => kind(name) == "factory" && !useful(name) && !givesWay(name)))));
+		if (reset) put(held.map((map) => Object.fromEntries(Object.entries(map).filter(([name]) => slotsFrom(name) || (kind(name) == "factory" && !useful(name) && !givesWay(name))))));
 		const settlements = SETTLEMENTS.map(([id, type], i) => ({ id, free: free(i), first: first.includes(id), happiness: happy(i), town: type == "Town", makes: makes(i), factory: names.find((name) => held[i][name] && kind(name) == "factory") ?? null }));
 		const resources = names
 			.filter((name) => kind(name) != "empire")
-			.map((name) => ({ id: name, left: left(name), factory: kind(name) == "factory", also: focuses.includes(ALSO[name]), empire: addGain(everywhere(name), UNASSIGNED, -1), gains: Object.fromEntries(SETTLEMENTS.flatMap(([id], i) => (blocked(name, i) ? [] : [[id, addGain(addGain({}, withGdp(focuses, name, i)), focuses.includes(FOR_UNITS[name]) ? { [FOR_UNITS[name]]: { flat: 1 } } : {})]]))) }));
+			.map((name) => ({ id: name, left: left(name), factory: kind(name) == "factory", also: focuses.includes(ALSO[name]), slots: slotsFrom(name), empire: addGain(everywhere(name), UNASSIGNED, -1), gains: Object.fromEntries(SETTLEMENTS.flatMap(([id], i) => (blocked(name, i) ? [] : [[id, addGain(addGain({}, withGdp(focuses, name, i)), focuses.includes(FOR_UNITS[name]) ? { [FOR_UNITS[name]]: { flat: 1 } } : {})]]))) }));
 		const sofar = {};
 		const note = (sums) => Object.entries(sums).forEach(([type, n]) => (sofar[type] = (sofar[type] ?? 0) + n));
 		const everything = {};
@@ -324,9 +334,9 @@ export function render(fixture) {
 			resources: names.map((name) => {
 				const own = RESOURCES[name][3];
 				const waiting = left(name);
-				return { ...entry(name), assignable: kind(name) != "empire", factory: kind(name) == "factory", effect: RESOURCES[name][2], words: RESOURCES[name][2], together: together(RESOURCES[name][2], total(name), `<span style="color:#e5d2ac">(${t("LOC_TRADE_SCREEN_MAX_REACHED")})</span>`), origins: originsOf(name), total: total(name), own, imports: RESOURCES[name][4], left: waiting, leftImported: Math.min(waiting, total(name) - own) };
+				return { ...entry(name), assignable: kind(name) != "empire", factory: kind(name) == "factory", effect: RESOURCES[name][2], words: RESOURCES[name][2], together: together(RESOURCES[name][2], total(name), `<span style="color:#e5d2ac">(${t("LOC_TRADE_SCREEN_MAX_REACHED")})</span>`), origins: originsOf(name), total: total(name), own, imports: RESOURCES[name][4], left: waiting, leftImported: importsLeft(name) };
 			}),
-			settlements: SETTLEMENTS.map(([name, type, slots, built], i) => ({
+			settlements: SETTLEMENTS.map(([name, type, , built], i) => ({
 				id: name,
 				name,
 				icon: type.slice(0, 2),
@@ -335,7 +345,7 @@ export function render(fixture) {
 				factory: built.includes("factory") ? factoryAt(i) : null,
 				yields: [...FOCUSES, "YIELD_DIPLOMACY"].map((id) => ({ id, name: id, icon: id[6], amount: tenths(total100(makes(i)[id])) })),
 				used: sum(held[i]),
-				slots,
+				slots: slotsAt(i),
 				holds: names.filter((each) => held[i][each]).map((each) => ({ id: each, count: held[i][each], imported: importsAt(each, i) })),
 			})),
 			partners: PARTNERS.map(([name, standing, routes, limit]) => ({ id: name, name, portrait: name[0], standing, hostile: /Hostile|Unfriendly|At war/.test(standing), routes, limit })),
