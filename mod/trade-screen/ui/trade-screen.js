@@ -38,7 +38,7 @@ import { STYLES, tab } from "./trade-screen-render.js";
 
 const TAG = "[trade-screen]";
 // Bump on every edit to the mod's scripts. UI.log then shows which build ran.
-const BUILD = "79";
+const BUILD = "81";
 const SCREEN = "screen-resource-allocation";
 const COMPONENT = "CommerceScreen";
 const FRAME = "Commerce-Screen";

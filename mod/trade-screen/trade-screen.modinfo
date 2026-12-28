@@ -5,7 +5,7 @@
      The hud-overhaul scripts are HUD Overhaul's own, copied in by tools/build-mods.mjs; this
      folder keeps only what is this mod's. It works with HUD Overhaul, with Pablo's Top Bar and
      Tooltips, or alone. -->
-<Mod id="pablo-trade-screen" version="1.0.0" xmlns="ModInfo">
+<Mod id="pablo-trade-screen" version="1.0.1" xmlns="ModInfo">
 	<Properties>
 		<Name>Pablo's Trade Screen</Name>
 		<Description>Replaces the resources and trade screen. See every resource at a glance and which imports a war would cost you, assign resources with a click each or all at once, and search trade routes by resource.</Description>

@@ -62,9 +62,13 @@ export function copies() {
 	return [...list.values()];
 }
 
-// Copies of a resource in the order to hand out: your own first, so that an
-// import, which a war can take away, is the last to be relied on.
-const waiting = (type, all = copies()) => all.filter((copy) => copy.type == type && copy.city === null).sort((a, b) => (a.owner !== null) - (b.owner !== null));
+// Copies in the order a settlement takes them: imports first in a city, where
+// they can earn more GDP, and your own first in a town, where they never do, to
+// leave the imports for cities. They are given up in the opposite order. In
+// Antiquity imports earn it only once a civic allows it, which gdpRates cannot
+// tell until one has, so the order does not wait for that.
+const inOrder = (list, city) => list.sort((a, b) => (city.isTown ? 1 : -1) * ((a.owner !== null) - (b.owner !== null)));
+const waiting = (type, all = copies()) => all.filter((copy) => copy.type == type && copy.city === null);
 
 // { locked, resources, settlements, partners }, as trade-screen-render.js
 // draws them.
@@ -595,7 +599,7 @@ const removeCopy = async (copy, city) => (await removeCopies([[copy, city]])) > 
 // Assigns one more of a resource to a settlement.
 export function addOne(type, city) {
 	const target = cityOf(city);
-	const copy = target && takes(waiting(type), target);
+	const copy = target && takes(inOrder(waiting(type), target), target);
 	return copy ? assignCopy(copy, city) : Promise.resolve(false);
 }
 
@@ -767,23 +771,22 @@ function slotsFrom(type) {
 }
 
 const IMPORTED = "|imported";
-// Your own copies go out first, but for GDP cities take imports first.
-const importsFirst = (focuses, city) => focuses.includes(GDP) && !city.isTown;
 
 // What a focus would leave each settlement with: for each, how many of each
 // resource it gains or, when starting again from empty, gives up. A factory
 // is only emptied of what the focus may use elsewhere, or to make that. With
-// `passOn` it chooses by what towns send to cities too.
-function planFrom(focuses, first, reset, passOn, { all, types, places, levels, imported, empire }) {
+// `passOn` it chooses by what towns send to cities too, and with `swap` imports
+// take the place of your own copies in cities.
+function planFrom(focuses, first, reset, passOn, swap, { all, types, places, levels, imported, empire }) {
 	// Going for GDP, for units or for what a resource also helps, even one a
-	// focus cannot count is worth assigning.
+	// focus cannot count is worth assigning. So is one that opens slots.
 	const uncounted = { everywhere: {}, empire: addGain({}, unassigned(), -1) };
 	const valueOf = (place, type) => {
 		const value = place.value.get(type);
 		const more = {};
 		if (focuses.includes(GDP) && place.gdp.get(type)) more[GDP] = { flat: place.gdp.get(type) };
 		if (focuses.includes(unitsOf(type))) more[unitsOf(type)] = { flat: 1 };
-		if (!Object.keys(more).length && !focuses.includes(alsoOf(type))) return value;
+		if (!Object.keys(more).length && !focuses.includes(alsoOf(type)) && !slotsFrom(type)) return value;
 		return { ...(value ?? uncounted), here: addGain(addGain({}, value?.here ?? place.each), more) };
 	};
 	const useful = (type) => places.some(({ value }) => focuses.some((yields) => value.get(type)?.empire[yields]?.percent));
@@ -850,7 +853,8 @@ function planFrom(focuses, first, reset, passOn, { all, types, places, levels, i
 		after.set(type, (after.get(type) ?? 0) + 1);
 	}
 	for (const place of now) place.changes = types.map(({ ResourceType: type }) => [type, (place.after.get(type) ?? 0) - (place.before.get(type) ?? 0)]).filter(([, count]) => count);
-	const imports = importsThen(all, now, focuses);
+	setOrders(all, now, swap && imported > 0);
+	const imports = importsThen(all, now);
 	// What a number of each adds from how things are: { here, everywhere },
 	// with `food` more from towns.
 	const brings = (place, list, sign, food = 0) => {
@@ -912,7 +916,7 @@ function empireGain(places) {
 function work(focuses, first, reset, scene) {
 	const ways = reset && focuses.length ? [false, true] : [false];
 	const sending = scene.places.some(({ sends }) => sends.length) ? [true, false] : [false];
-	const plans = ways.flatMap((again) => sending.map((passOn) => planFrom(focuses, first, again, passOn, scene)));
+	const plans = ways.flatMap((again) => sending.map((passOn) => planFrom(focuses, first, again, passOn, reset && focuses.length > 0, scene)));
 	const worths = plans.map((places) => merits(places, focuses, scene));
 	let best = 0;
 	for (let i = 1; i < plans.length; i++) {
@@ -940,16 +944,38 @@ function merits(places, focuses, { empire }) {
 	return [units, focuses.includes(GDP) ? total[GDP] ?? 0 : 0, yields.reduce((sum, id) => sum + (total[id] ?? 0) / size(id), 0), also];
 }
 
+// What each settlement gives up and takes, `off` and `on` as [type, count].
+// With `swap`, a resource with your own copy in a city and an import that is not
+// in one is handed out again, so that the import goes there. Settlements cut off
+// from the trade network are left out, as they could not take theirs back.
+function setOrders(all, places, swap) {
+	const linked = places.filter(({ connected }) => connected);
+	const city = (id) => linked.some((place) => place.id === id && !place.city.isTown);
+	const again = new Set();
+	for (const { type } of swap ? all : []) {
+		if (again.has(type) || slotsFrom(type)) continue;
+		const same = all.filter((copy) => copy.type == type && (copy.city === null || linked.some(({ id }) => id === copy.city)));
+		if (same.some((copy) => copy.owner === null && city(copy.city)) && same.some((copy) => copy.owner !== null && !city(copy.city)) && places.some((place) => city(place.id) && place.after.get(type))) again.add(type);
+	}
+	for (const place of places) {
+		const { before, after, changes, connected } = place;
+		const swaps = (type) => connected && again.has(type);
+		const whole = (held) => [...held].filter(([type, count]) => count && swaps(type));
+		const rest = changes.filter(([type]) => !swaps(type));
+		place.off = [...whole(before), ...rest.filter(([, count]) => count < 0).map(([type, count]) => [type, -count])];
+		place.on = [...whole(after), ...rest.filter(([, count]) => count > 0)];
+	}
+}
+
+// The copies a settlement gives up, from `all`.
+const givenUp = ({ id, city, off }, all) => off.flatMap(([type, count]) => inOrder(all.filter((copy) => copy.type == type && copy.city === id), city).reverse().slice(0, count));
+
 // How many imports each settlement would hold, by id, with the copies moved as
 // `follow` moves them.
-function importsThen(all, places, focuses) {
+function importsThen(all, places) {
 	const where = all.map((copy) => ({ ...copy }));
-	const each = (sign, pick) => {
-		for (const { id, city, changes } of places) for (const [type, count] of changes) if (sign * count > 0) pick(id, type, Math.abs(count), city);
-	};
-	const byOwner = (list, order) => list.sort((a, b) => order * ((a.owner !== null) - (b.owner !== null)));
-	each(-1, (id, type, count) => byOwner(where.filter((copy) => copy.type == type && copy.city === id), -1).slice(0, count).forEach((copy) => (copy.city = null)));
-	each(1, (id, type, count, city) => byOwner(where.filter((copy) => copy.type == type && copy.city === null), importsFirst(focuses, city) ? -1 : 1).slice(0, count).forEach((copy) => (copy.city = id)));
+	for (const place of places) for (const copy of givenUp(place, where)) copy.city = null;
+	for (const { id, city, on } of places) for (const [type, count] of on) for (const copy of inOrder(waiting(type, where), city).slice(0, count)) copy.city = id;
 	return new Map(places.map(({ id }) => [id, where.filter((copy) => copy.city === id && copy.owner !== null).length]));
 }
 
@@ -1029,7 +1055,7 @@ export function preview(wanted, first, reset, snapshot) {
 			earns: yieldList(Object.keys(all), (id) => all[id]),
 		},
 		sums: Locale.stylize(yieldLine({ ...total, YIELD_PRODUCTION: (total.YIELD_PRODUCTION ?? 0) - turned }, wanted)),
-		moves: places.reduce((sum, { changes }) => sum + changes.length, 0),
+		moves: places.reduce((sum, { off, on }) => sum + off.length + on.length, 0),
 	};
 }
 
@@ -1037,33 +1063,25 @@ export function preview(wanted, first, reset, snapshot) {
 export async function follow(wanted, first, reset) {
 	const places = work(wanted, first, reset, sceneOf(null));
 	const all = copies();
-	const off = [];
-	for (const { id, changes } of places) {
-		for (const [type, count] of changes) {
-			if (count >= 0) continue;
-			const here = all.filter((copy) => copy.type == type && copy.city === id).sort((a, b) => (b.owner !== null) - (a.owner !== null));
-			off.push(...here.slice(0, -count).map((copy) => [copy, id]));
-		}
-	}
+	const off = places.flatMap((place) => givenUp(place, all).map((copy) => [copy, place.id]));
 	if (off.length) await removeCopies(off);
 	// Those that open slots go on first, as the others may need them.
-	const parts = [await putOn(places, wanted, (type) => slotsFrom(type) > 0), await putOn(places, wanted, (type) => !slotsFrom(type))];
+	const parts = [await putOn(places, (type) => slotsFrom(type) > 0), await putOn(places, (type) => !slotsFrom(type))];
 	const [done, asked] = [0, 1].map((i) => parts[0][i] + parts[1][i]);
 	if (done < asked) console.error(`[trade-screen] data: focus ${wanted} placed ${done} of ${asked}`);
 }
 
 // Assigns what a focus adds of the types that pass, and gives how many went
 // on, of how many.
-async function putOn(places, wanted, passes) {
+async function putOn(places, passes) {
 	const pool = copies().filter((copy) => copy.city === null);
 	const on = [];
 	let refused = 0;
-	for (const { id, city, changes } of places) {
-		for (const [type, count] of changes) {
+	for (const { id, city, on: wanted } of places) {
+		for (const [type, count] of wanted) {
 			if (!passes(type)) continue;
 			for (let n = 0; n < count; n++) {
-				const list = waiting(type, pool);
-				const copy = takes(importsFirst(wanted, city) ? list.reverse() : list, city);
+				const copy = takes(inOrder(waiting(type, pool), city), city);
 				if (!copy) {
 					refused++;
 					continue;
